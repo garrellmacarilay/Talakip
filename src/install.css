@@ -1,3 +1,11 @@
+@media (max-width: 480px) {
+  dialog.install-help[open] {
+    width: min(430px, 100% - 2 * var(--mobile-gutter));
+    max-width: none;
+    padding: var(--space-md);
+    overscroll-behavior: contain;
+  }
+}
 footer .install-link {
   display: inline-flex;
   align-items: center;

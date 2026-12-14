@@ -207,6 +207,16 @@ try {
   await click("dialog button.primary");
   await page.waitForSelector(".balances");
   await press("New entry");
+  for (const width of [320, 390, 480, 600, 375]) {
+    await page.setViewport({ width, height: width === 375 ? 812 : 500 });
+    const fits = await page.$eval("dialog[open]", (dialog) => {
+      const rect = dialog.getBoundingClientRect();
+      return rect.left >= 12 && Math.abs(rect.left + rect.right - innerWidth) <= 1 &&
+        rect.top >= 12 && rect.bottom <= innerHeight - 12 &&
+        dialog.scrollWidth <= dialog.clientWidth;
+    });
+    assert.ok(fits, "Entry dialog spacing at " + width);
+  }
   await page.type("[name=description]", "Delivery fee");
   await press("Use Delivery expense");
   await page.type("[name=amount]", "41.52");
