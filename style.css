@@ -57,8 +57,10 @@ button:active,
   background: var(--glint);
 }
 .skip:focus {
+  position: fixed;
   transform: none;
-  z-index: 5;
+  padding: 12px;
+  z-index: 500;
 }
 header,
 nav,
@@ -121,10 +123,8 @@ header .btn {
   grid-template-columns: 21% minmax(0, 1fr);
   font-size: 14px;
   background: var(--glint);
-  border-radius: 20px;
-  box-shadow:
-    0 0 0 8px var(--glass),
-    var(--shadow-lift);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
   overflow: clip;
   scroll-margin: var(--space-sm);
 }
@@ -191,8 +191,7 @@ footer img {
 #totals div {
   padding: var(--space-md) 20px;
   border: 1px solid var(--line);
-  border-radius: 13px;
-  box-shadow: 0 2px 4px var(--fog);
+  border-radius: 5px;
 }
 #totals span {
   gap: var(--space-xs);
@@ -277,13 +276,6 @@ strong {
   }
 }
 @media (max-width: 620px) {
-  #demo {
-    width: 92%;
-    border-radius: 14px;
-    box-shadow:
-      0 0 0 5px var(--glass),
-      var(--shadow-card);
-  }
   .tabs button {
     font-size: 12px;
     line-height: 1.25;
@@ -441,8 +433,9 @@ select {
 html {
   scroll-behavior: smooth;
 }
-.skip:focus {
-  z-index: 500;
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 header {
   position: sticky;
@@ -520,16 +513,13 @@ ol,
   align-items: center;
 }
 .hero {
-  background:
-    url(assets/terraces.svg) center bottom/100% 46% no-repeat,
-    linear-gradient(var(--color-paper) 10%, #e4f6ed);
-  padding-bottom: 85px;
+  border-bottom: 1px solid var(--color-rule);
 }
 h1 {
   font-size: clamp(37px, 7vw, 58px);
   letter-spacing: -0.052em;
   line-height: 1.055;
-  text-wrap: initial;
+  text-wrap: balance;
 }
 .lead {
   font-size: clamp(17px, 1.52vw, 21px);
@@ -544,28 +534,38 @@ h1 {
   padding-inline: 14px;
   font-size: 15px;
 }
-.actions span {
-  font-size: 22px;
-}
+
 .hero small {
   display: block;
   margin: 16px 0;
   color: #41554d;
   font-size: 14px;
 }
-figure {
+
+figure,
+.comparison {
   margin: 0;
-  background: white;
-  border: 1px solid #ceded5;
-  border-radius: 16px;
-  box-shadow: var(--shadow-lift);
   min-width: 0;
+  background: white;
+  border: 1px solid var(--color-rule);
+  border-left: 10px solid var(--color-accent-deep);
+  border-radius: 5px 9px 9px 5px;
+  box-shadow:
+    0 3px white,
+    0 4px #b3c3ba,
+    0 7px white,
+    0 8px #c4cec6,
+    0 22px 36px -23px #17382e55;
 }
 figcaption {
-  padding: 21px 16px;
+  border-bottom: 2px solid var(--color-ink);
+  margin: 0 14px;
+}
+
+figcaption {
+  padding: 21px 4px;
   font: 700 19px var(--font-display);
 }
-figcaption svg,
 .cards svg {
   color: var(--color-accent);
 }
@@ -595,43 +595,56 @@ th {
   background: var(--fog);
   padding-block: 10px;
 }
-td:nth-child(3) {
+
+.ledger :is(td, th):nth-child(3) {
+  text-align: right;
+  border-inline: 1px solid var(--line);
   font-weight: 700;
+}
+.ledger td:nth-child(3) {
   color: var(--color-accent-deep);
 }
-tr:nth-child(even) td:nth-child(3) {
+.ledger tr:nth-child(even) td:nth-child(3) {
   color: var(--orange);
 }
-tbody tr:last-child {
-  background: #def5e9;
-  box-shadow: inset 4px 0 var(--color-accent);
+.ledger tbody tr:last-child {
+  background: #fff0b9;
+}
+.balance {
+  display: flex;
+  justify-content: space-between;
+  border-block: 3px double var(--color-ink);
+  margin: 0 14px;
+  padding: 10px 4px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
 }
 .tip {
-  position: relative;
-  max-width: 355px;
-  margin: 14px 12px -34px auto;
-  background: var(--color-accent-deep);
-  color: white;
-  border-radius: 12px;
-  padding: 15px 20px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 16px;
+  background: var(--color-paper-2);
+  padding: 18px;
   font-size: 15px;
-  box-shadow: var(--shadow-card);
-}
-.tip:before {
-  content: "";
-  position: absolute;
-  top: -9px;
-  left: 34%;
-  border: 10px solid transparent;
-  border-bottom-color: var(--color-accent-deep);
-  border-top: 0;
 }
 .tip b {
-  gap: 7px;
-  margin-bottom: 5px;
-  color: #fff1ae;
+  gap: 6px;
+  color: var(--color-accent-deep);
   font-size: 17px;
 }
+@media (max-width: 520px) {
+  .tip {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 14px;
+  }
+  .ledger :is(td, th) {
+    padding: 12px 7px;
+    font-size: 13px;
+  }
+}
+
 h2 {
   font-size: clamp(32px, 3.6vw, 48px);
   letter-spacing: -0.045em;
@@ -674,20 +687,24 @@ ol p {
   width: min(100%, 1030px);
 }
 .cards {
-  gap: 0;
-  border-top: 1px solid var(--color-rule);
-  border-left: 1px solid var(--color-rule);
+  gap: 12px 40px;
 }
 .cards article {
-  padding: 28px;
-  border: 1px solid var(--color-rule);
-  border-width: 0 1px 1px 0;
+  border-top: 1px solid var(--color-rule);
+  padding: 24px 0 24px 40px;
+  position: relative;
 }
 .cards svg {
-  width: 30px;
-  height: 30px;
-  margin-bottom: 26px;
+  position: absolute;
+  left: 0;
+  top: 24px;
+  width: 24px;
+  height: 24px;
 }
+.cards article:first-child {
+  border-color: var(--color-accent);
+}
+
 .dark {
   background: #103e31;
   color: white;
@@ -701,29 +718,30 @@ ol p {
   border-top: 1px solid #609481;
   padding-top: 20px;
 }
+
 .plans {
-  max-width: 850px;
-  margin: 36px auto 24px;
+  margin: 32px 0;
+  gap: 0;
+  background: white;
+  border-block: 2px solid var(--color-accent-deep);
 }
 .plans article {
-  padding: 28px;
-  background: white;
-  border: 1px solid var(--color-rule);
-  border-radius: 14px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  align-items: start;
+  padding: clamp(20px, 4vw, 50px);
+  gap: 18px;
 }
 .plans article + article {
-  border: 2px solid var(--color-accent);
+  background: #f5fbf6;
+  border: 1px solid var(--color-rule);
 }
 .plans span {
-  float: right;
-  background: #ffedb1;
+  margin-left: 12px;
+  background: #fff0b9;
   font: 600 14px var(--font-body);
+  padding: 4px 8px;
   letter-spacing: 0;
-  padding: 5px 10px;
-  border-radius: 6px;
 }
 .plans b {
   font-size: 40px;
@@ -731,11 +749,70 @@ ol p {
 .plans a {
   margin-top: auto;
 }
-#pricing h2,
-#pricing .container > p {
-  text-align: center;
-  margin-inline: auto;
+.compare,
+nav [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  color: var(--color-accent-deep);
 }
+.compare {
+  display: inline-block;
+  margin-left: 8px;
+}
+.pricing-page {
+  max-width: 1060px;
+}
+.comparison {
+  white-space: normal;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 40px 0 32px;
+  font-size: clamp(14px, 1.6vw, 18px);
+}
+.comparison th {
+  font-size: inherit;
+  background: white;
+  color: inherit;
+  font-weight: 600;
+  width: 38%;
+}
+.comparison :is(th, td):not(:first-child) {
+  width: 31%;
+  text-align: center;
+}
+.comparison :is(th, td):last-child {
+  background: var(--color-paper-2);
+}
+.comparison thead th {
+  border-bottom: 2px solid var(--color-ink);
+  vertical-align: bottom;
+}
+.comparison b {
+  display: block;
+  font-size: clamp(26px, 4vw, 44px);
+  line-height: 1.15;
+}
+.comparison .btn {
+  padding-inline: 4px;
+  min-height: 44px;
+}
+.pricing-page .split {
+  border-block: 1px solid var(--color-rule);
+}
+@media (max-width: 600px) {
+  .comparison {
+    border-left-width: 5px;
+  }
+  .comparison :is(td, th) {
+    padding: 12px 4px;
+    overflow-wrap: anywhere;
+  }
+  .comparison .btn {
+    font-size: 13px;
+  }
+}
+
 .container + .container,
 #faq details {
   border-top: 1px solid var(--color-rule);
@@ -796,9 +873,6 @@ footer.container {
   th {
     padding-inline: 14px;
   }
-  .tip {
-    margin-right: 24px;
-  }
 }
 @media (min-width: 900px) {
   header .container > nav {
@@ -831,14 +905,13 @@ footer.container {
 }
 @media (min-width: 1080px) {
   .hero {
-    padding-block: 105px 130px;
+    padding-block: 80px 96px;
   }
   h1 {
     font-size: clamp(48px, 4.6vw, 62px);
   }
 }
 #sample {
-  min-height: 460px;
   margin-top: 40px;
 }
 #demo {
@@ -857,14 +930,6 @@ footer.container {
   min-height: 44px;
 }
 @media (max-width: 600px) {
-  .tip {
-    margin-inline: 8px;
-  }
-  .hero {
-    background-size:
-      100% 22%,
-      cover;
-  }
   .ledger {
     scrollbar-width: thin;
   }
