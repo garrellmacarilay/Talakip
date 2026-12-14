@@ -12,11 +12,9 @@ import {
   PenLine,
   Trash2,
   BookOpen,
-  Sparkles,
-  ClipboardCheck,
-  ChevronRight,
   Inbox,
 } from "lucide-react";
+import "./dashboard.css";
 import { types, monthLabel, total, peso } from "../shared";
 const today = new Date().toLocaleDateString("sv-SE", {
   timeZone: "Asia/Manila",
@@ -64,39 +62,107 @@ function Options({ ctx, book }) {
     </button>
   );
 }
+
+function MonthlyActivity({
+  ctx,
+  books,
+  entries,
+  kind,
+  months,
+  month,
+  setSelected,
+}) {
+  const debit = entries.reduce((sum, r) => sum + r.debit, 0);
+  const credit = entries.reduce((sum, r) => sum + r.credit, 0);
+  const peak = Math.max(1, debit, credit);
+  const missing = entries.filter((r) => !r.reference).length;
+  return (
+    <section className="monthly" aria-label={types[kind] + " monthly activity"}>
+      <div className="split">
+        <h2>Monthly activity</h2>
+        <select
+          aria-label="Activity month"
+          value={month}
+          onChange={(e) => setSelected(e.target.value)}
+        >
+          {months.map((m) => (
+            <option value={m} key={m}>
+              {monthLabel(m)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="statement" aria-live="polite">
+        <div>
+          <span>Debits less credits</span>
+          <strong>{peso(debit - credit)}</strong>
+          <small>
+            {entries.length} {entries.length === 1 ? "entry" : "entries"} ·{" "}
+            {types[kind]}
+          </small>
+        </div>
+        <div className="movement">
+          {[
+            ["Debits", debit],
+            ["Credits", credit],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <div className="split">
+                <span>{label}</span>
+                <b>{peso(value)}</b>
+              </div>
+              <div className="track" aria-hidden="true">
+                <div style={{ width: (value / peak) * 100 + "%" }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {missing > 0 && (
+        <a className="review" href="/inbox">
+          {missing} {missing === 1 ? "entry needs" : "entries need"} a
+          reference. <u>Review inbox</u>
+        </a>
+      )}
+      {entries.length === 0 && (
+        <p className="noEntries">
+          No entries for {monthLabel(month)}.{" "}
+          <button
+            onClick={() =>
+              entryModal(
+                ctx,
+                books.find((b) => b.month === month),
+                undefined,
+              )
+            }
+          >
+            Add an entry
+          </button>
+        </p>
+      )}
+    </section>
+  );
+}
+
 function Tips() {
   return (
-    <section className="tips">
+    <section className="tips reminders">
       <h2>Tips &amp; Paalala</h2>
-      <div>
-        {[
-          [
-            ClipboardCheck,
-            "Check your references",
-            "Review entries that still need a receipt or invoice number.",
-            "/inbox",
-          ],
-          [
-            Sparkles,
-            "Ask Kua Kip",
-            "Tanungin si Kua Kip tungkol sa iyong mga tala.",
-            "/kua-kip",
-          ],
-          [
-            BookOpen,
-            "Before month-end",
-            "Compare your entries with your receipts and bank statements.",
-            "/transactions",
-          ],
-        ].map(([Icon, title, text, url]) => (
-          <a key={title} href={url}>
-            <Icon />
-            <h3>{title}</h3>
-            <p>{text}</p>
-            <ChevronRight />
-          </a>
-        ))}
-      </div>
+      <a href="/inbox">
+        Check your references
+        <small>
+          Review entries that still need a receipt or invoice number.
+        </small>
+      </a>
+      <a href="/kua-kip">
+        Ask Kua Kip<small>Tanungin si Kua Kip tungkol sa iyong mga tala.</small>
+      </a>
+      <a href="/transactions">
+        Before month-end
+        <small>
+          Compare your entries with your receipts and bank statements.
+        </small>
+      </a>
     </section>
   );
 }
@@ -112,18 +178,26 @@ export function Dashboard({ ctx }) {
     const el = chosen.current;
     el.parentNode.scrollLeft = el.offsetLeft - 12;
   }, [kind]);
-  const files = ctx.books
-    .filter(
-      (b) =>
-        b.kind === kind &&
-        b.name.toLowerCase().includes(q.toLowerCase().trim()),
-    )
+
+  const books = ctx.books.filter((b) => b.kind === kind);
+  const byBook = new Map();
+  for (const book of books) byBook.set(book.id, []);
+  const rows = ctx.entries.filter((row) => byBook.has(row.book));
+  for (const row of rows) byBook.get(row.book).push(row);
+  const [selected, setSelected] = useState("");
+  const months = Array.from(new Set(books.map((b) => b.month)))
+    .sort()
+    .reverse();
+  const month = months.includes(selected) ? selected : months[0];
+  const entries = rows.filter((r) => r.date.startsWith(month + "-"));
+  const files = books
+    .filter((b) => b.name.toLowerCase().includes(q.toLowerCase().trim()))
     .sort((a, b) =>
       sort === "name" ? a.name.localeCompare(b.name) : b[sort] - a[sort],
     );
 
   return (
-    <>
+    <div className="dashboard">
       <div className="bookTabs" role="group" aria-label="Book type">
         {names.map((k) => (
           <button
@@ -140,16 +214,30 @@ export function Dashboard({ ctx }) {
           </button>
         ))}
       </div>
-      <section className="paper library">
-        <div className="split tools">
-          <SearchBox value={q} set={setQ} placeholder="Search files" />
+
+      {books.length > 0 && (
+        <MonthlyActivity
+          ctx={ctx}
+          kind={kind}
+          books={books}
+          entries={entries}
+          months={months}
+          month={month}
+          setSelected={setSelected}
+        />
+      )}
+      <section className="library">
+        <div className="split fileHeading">
+          <h2>
+            Book files <small>All months</small>
+          </h2>
           <span className="sync">
             <CloudCheck />
             Saved to workspace
           </span>
         </div>
         <div className="split bar">
-          <h2>Recent</h2>
+          <SearchBox value={q} set={setQ} placeholder="Search files" />
           <div className="actions">
             <select
               aria-label="Sort files"
@@ -173,50 +261,50 @@ export function Dashboard({ ctx }) {
           </div>
         </div>
         <div className={grid ? "files" : "list"}>
-          {files.map((book) => (
-            <article className="file" key={book.id}>
-              <button
-                className="fileOpen"
-                onClick={() => open(ctx, book)}
-                aria-label={"Open " + book.name}
-              >
-                {grid ? (
-                  <div className="preview" aria-hidden="true">
-                    <div className="sheet">
-                      <b>{types[kind]}</b>
-                      <span>{monthLabel(book.month)}</span>
-                      <i>
-                        <span>
-                          <s />
-                          <s>Opening</s>
-                          <s>{peso(book.opening)}</s>
-                        </span>
-                        {ctx.entries
-                          .filter((r) => r.book === book.id)
-                          .slice(0, 4)
-                          .reverse()
-                          .map((r) => (
-                            <span key={r.id}>
-                              <s>{r.date.slice(-2)}</s>
-                              <s>{r.description}</s>
-                              <s>{r.debit ? peso(r.debit) : ""}</s>
-                              <s>{r.credit ? peso(r.credit) : ""}</s>
-                            </span>
-                          ))}
-                      </i>
-                    </div>
+          {files.map((book) => {
+            const records = byBook.get(book.id);
+            return (
+              <article className="file" key={book.id}>
+                <button
+                  className="fileOpen"
+                  onClick={() => open(ctx, book)}
+                  aria-label={"Open " + book.name}
+                >
+                  <div className="bookName">
+                    <h3>{book.name}</h3>
+                    <small>
+                      {monthLabel(book.month)} · {records.length}{" "}
+                      {records.length === 1 ? "entry" : "entries"}
+                    </small>
                   </div>
-                ) : (
-                  <FileSpreadsheet />
-                )}
-                <div className="caption">
-                  <h3>{book.name}</h3>
-                  <small>Edited {dateText(book.edited)}</small>
-                </div>
-              </button>
-              <Options book={book} ctx={ctx} />
-            </article>
-          ))}
+                  <div className="bookAmount">
+                    <small>Balance</small>
+                    <strong>{peso(total(book, records))}</strong>
+                  </div>
+                  {grid && (
+                    <div className="bookPreview">
+                      <span>
+                        Opening <b>{peso(book.opening)}</b>
+                      </span>
+                      {records.slice(0, 4).map((r) => (
+                        <span key={r.id}>
+                          <time>{r.date.slice(-2)}</time>
+                          <span>{r.description}</span>
+                          <b>
+                            {r.debit ? "Dr" : "Cr"} {peso(r.debit || r.credit)}
+                          </b>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <small className="edited">
+                    Edited {dateText(book.edited)}
+                  </small>
+                </button>
+                <Options book={book} ctx={ctx} />
+              </article>
+            );
+          })}
         </div>
         {!files.length && (
           <div className="empty">
@@ -240,8 +328,15 @@ export function Dashboard({ ctx }) {
           </div>
         )}
       </section>
+      {entries.length > 0 && (
+        <details className="latest" open>
+          <summary>Latest entries · {monthLabel(month)}</summary>
+          <Rows ctx={ctx} rows={entries.slice(0, 4)} empty="" />
+          <a href="/transactions">View all transactions</a>
+        </details>
+      )}
       <Tips />
-    </>
+    </div>
   );
 }
 function entryModal(ctx, book, row) {
