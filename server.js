@@ -30,6 +30,7 @@ app.use(
   }),
 );
 app.use("/api", api(store));
+app.get("/pricing", (_req, res) => res.sendFile(resolve("dist/pricing.html")));
 app.get(["/login", "/signup", "/register"], (req, res) => {
   res.set("Cache-Control", "no-store");
   if (session(store, req).uid) return res.redirect("/dashboard");

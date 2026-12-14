@@ -1,0 +1,23 @@
+# Only send build inputs. Exclude local databases, sessions and environment files.
+**
+!package.json
+!package-lock.json
+!vite.config.js
+!server.js
+!api.js
+!db.js
+!exports.js
+!shared.js
+!demo.js
+!index.html
+!pricing.html
+!app.html
+!*.css
+!assets/
+!assets/**
+!public/
+!public/**
+!src/
+!src/**
+!tests/
+!tests/api.test.js

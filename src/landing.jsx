@@ -357,7 +357,8 @@ function Landing() {
     </>
   );
 }
-createRoot(document.getElementById("landing")).render(<Landing />);
+const root = document.getElementById("landing");
+if (root) createRoot(root).render(<Landing />);
 
 createRoot(document.getElementById("install")).render(
   <InstallApp className="install-link" />,

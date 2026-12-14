@@ -9,7 +9,8 @@ const observer = new IntersectionObserver(
   },
   { rootMargin: "400px" },
 );
-observer.observe(document.getElementById("sample"));
+const sample = document.getElementById("sample");
+if (sample) observer.observe(sample);
 observer.observe(document.getElementById("install"));
 const menu = document.getElementById("menu");
 document.addEventListener("click", (e) => {
@@ -37,7 +38,7 @@ fetch("/api/session")
 
 // Older offline pages and bookmarks link directly to the React demo.
 function openLegacyDemo() {
-  if (location.hash === "#demo") document.getElementById("sample").scrollIntoView();
+  if (location.hash === "#demo") sample?.scrollIntoView();
 }
 openLegacyDemo();
 window.addEventListener("hashchange", openLegacyDemo);
