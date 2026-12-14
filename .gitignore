@@ -1,0 +1,13 @@
+.hallmark/node_modules/
+.hallmark/*.jpg
+.hallmark/*.png
+.hallmark/screenshots/
+.hallmark/salt
+.hallmark/package*
+.hallmark/spacing.cjs
+node_modules/
+dist/
+data/
+*.log
+.env
+test-results/
