@@ -18,7 +18,8 @@ try {
     await once(server.stdout, "data");
   }
   browser = await puppeteer.launch({
-    executablePath: process.env.CHROME_PATH ||
+    executablePath:
+      process.env.CHROME_PATH ||
       "C:/Program Files/Google/Chrome/Application/chrome.exe",
     headless: true,
   });
@@ -36,7 +37,9 @@ try {
     await page.setViewport({ width, height: width <= 390 ? 844 : 960 });
     await page.waitForFunction((w) => innerWidth === w, {}, width);
     const layout = await page.evaluate(async () => {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
       const rect = (s) => document.querySelector(s).getBoundingClientRect();
       return {
         width: document.documentElement.scrollWidth,
@@ -46,20 +49,82 @@ try {
     });
     console.log(width, layout);
     await page.screenshot({
-      path: "test-results/" + (live ? "live" : "local") + "-landing-" + width + ".png",
+      path:
+        "test-results/" +
+        (live ? "live" : "local") +
+        "-landing-" +
+        width +
+        ".png",
     });
     assert.equal(layout.width, width);
     assert.ok(layout.headings === 1 && layout.demoVisible);
   }
   await page.click('.hero a[href="#sample"]');
   await page.waitForSelector("#demo .record");
-  await page.waitForFunction(() => Math.abs(document.querySelector("#sample").getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) < 2);
+  await page.waitForFunction(
+    () =>
+      Math.abs(
+        document.querySelector("#sample").getBoundingClientRect().top -
+          parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+          ),
+      ) < 2,
+  );
   await page.click("#demo [data-add]");
   await page.waitForSelector("#editor[open]");
   await page.click("#close");
+  for (const enabled of [false, true]) {
+    await page.setJavaScriptEnabled(enabled);
+    for (const route of ["/pricing", "/"]) {
+      await page.goto(new URL(route, origin).href);
+      await page.keyboard.press("Tab");
+      assert.equal(
+        await page.evaluate(() => document.activeElement.className),
+        "skip",
+      );
+      assert.equal(
+        await page.evaluate(
+          () => getComputedStyle(document.activeElement).outlineStyle,
+        ),
+        "solid",
+      );
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [360, 768, 1280]) {
+        await page.setViewport({ width, height: 900, deviceScaleFactor: 0.65 });
+        assert.equal(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+          width,
+        );
+        assert.equal(await page.$$eval("h1", (nodes) => nodes.length), 1);
+        assert.equal(
+          await page.$eval('header nav a[href="/pricing"]', (el) =>
+            el.textContent.trim(),
+          ),
+          "Pricing",
+        );
+        if (route === "/pricing") {
+          assert.equal(
+            await page.$$eval(".comparison tbody tr", (rows) => rows.length),
+            6,
+          );
+          assert.equal(
+            await page.$eval("main .split a", (a) => a.hash),
+            "#sample",
+          );
+        }
+        if (enabled)
+          await page.screenshot({
+            path:
+              "test-results/" +
+              (route === "/" ? "home" : "pricing") +
+              width +
+              ".png",
+          });
+      }
+    }
+  }
   assert.deepEqual(problems, []);
 } finally {
   await browser?.close();
   server?.kill();
 }
-
