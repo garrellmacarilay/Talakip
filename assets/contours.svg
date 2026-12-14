@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <linearGradient id="mist" x2="0.88" y2="0.8">
+      <stop stop-color="#e2f8ef" stop-opacity="0"/>
+      <stop offset=".44" stop-color="#93e1c7" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#50c7ad" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="1" x2=".46" y2=".1">
+      <stop stop-color="#0d866d"/>
+      <stop offset=".48" stop-color="#66d7b0"/>
+      <stop offset=".82" stop-color="#c0f6e2" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#ecfffa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".05" y1="1" x2=".88" y2=".33">
+      <stop stop-color="#005447"/>
+      <stop offset=".35" stop-color="#039776" stop-opacity=".82"/>
+      <stop offset=".75" stop-color="#69d7ba" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#acffdc" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1=".6" x2=".8" y2=".36">
+      <stop stop-color="#fbfffe" stop-opacity=".1"/>
+      <stop offset=".38" stop-color="#d4fff2" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#fdffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="thread">
+      <stop stop-color="white" stop-opacity=".68"/>
+      <stop offset=".76" stop-color="#19ac89" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#19ac89" stop-opacity="0"/>
+    </linearGradient>
+    <path id="line" d="M-20 362C255 743 618 448 1024 862"/>
+    <g id="set">
+      <use href="#line"/>
+      <use href="#line" y="8"/>
+      <use href="#line" y="16"/>
+      <use href="#line" y="24"/>
+      <use href="#line" y="32"/>
+    </g>
+  </defs>
+  <path fill="url(#mist)" d="M0 0C178 584 392 328 1200 800H0Z"/>
+  <path fill="url(#jade)" d="M0 57C307 402 137 677 940 800H0Z"/>
+  <path fill="url(#fold)" d="M0 295C198 813 646 454 1100 800H0Z"/>
+  <path fill="url(#silk)" d="M0 264C215 809 492 440 1044 800H814C391 511 171 861 0 264Z"/>
+  <g stroke="url(#thread)" stroke-width=".85">
+    <use href="#set"/>
+    <use href="#set" y="40"/>
+    <use href="#set" y="80"/>
+    <use href="#set" y="120"/>
+    <use href="#set" y="160"/>
+  </g>
+  <path fill="url(#fold)" d="M0 533C242 874 466 532 818 800H0Z"/>
+</svg>
