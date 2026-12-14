@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "TalaKip",
+  "short_name": "TalaKip",
+  "description": "Guided bookkeeping for Filipino small businesses. Record sales and expenses and manage your books.",
+  "lang": "en-PH",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#045d3e",
+  "background_color": "#fffdf7",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Transactions", "url": "/transactions" },
+    { "name": "Inbox", "url": "/inbox" },
+    { "name": "Kua Kip", "url": "/kua-kip" }
+  ]
+}
